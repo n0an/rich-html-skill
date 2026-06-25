@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TITLE: replace with "<Project> · <Topic>" -->
+<title>Deck Title</title>
+<style>
+  :root{
+    --bg:#0d1117; --surface:#161b22; --border:#30363d;
+    --ink:#e6edf3; --muted:#8b949e;
+    --accent:#58a6ff; --teal:#2dd4bf; --violet:#a371f7;
+    --green:#3fb950; --amber:#e3b341; --rose:#f85149;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(1200px 700px at 80% -10%, rgba(167,139,250,.18), transparent 60%),
+      radial-gradient(1000px 600px at -10% 110%, rgba(45,212,191,.16), transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+    overflow:hidden;
+  }
+  .deck{position:fixed;inset:0}
+  .slide{
+    position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;
+    padding:min(8vh,90px) min(9vw,120px);opacity:0;transform:translateY(14px);
+    transition:opacity .45s ease,transform .45s ease;
+  }
+  .slide.active{display:flex;opacity:1;transform:none}
+
+  .kicker{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--teal);font-weight:700;margin-bottom:18px}
+  h1{font-size:clamp(34px,5.4vw,68px);line-height:1.04;letter-spacing:-.02em;font-weight:800}
+  h2{font-size:clamp(26px,3.8vw,46px);line-height:1.08;letter-spacing:-.015em;font-weight:800;margin-bottom:26px}
+  .grad{background:linear-gradient(100deg,var(--teal),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:clamp(16px,1.9vw,22px);margin-top:18px;max-width:62ch}
+  .meta{margin-top:40px;color:var(--muted);font-size:14px;display:flex;gap:26px;flex-wrap:wrap}
+  .meta b{color:var(--ink);font-weight:600}
+
+  ul{list-style:none;display:flex;flex-direction:column;gap:14px;max-width:74ch}
+  li{position:relative;padding-left:30px;font-size:clamp(15px,1.7vw,20px);color:#d6dbe7}
+  li::before{content:"";position:absolute;left:0;top:.62em;width:9px;height:9px;border-radius:50%;
+    background:linear-gradient(135deg,var(--teal),var(--violet))}
+  li b{color:#fff;font-weight:700}
+  .muted{color:var(--muted)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;max-width:96ch}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px 22px}
+  .card h3{font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+  .card p{color:#d6dbe7;font-size:15px}
+  .card.violet h3{color:var(--violet)} .card.amber h3{color:var(--amber)}
+  .card.rose h3{color:var(--rose)} .card.green h3{color:var(--green)}
+
+  .big{font-size:clamp(40px,7vw,84px);font-weight:800;letter-spacing:-.03em;line-height:1}
+
+  .pillrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;max-width:90ch}
+  .pill{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:7px 15px;font-size:14px;color:#cfd5e4}
+  .pill .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px;vertical-align:middle}
+
+  .flow{display:flex;align-items:stretch;gap:14px;flex-wrap:wrap;margin-top:10px}
+  .step{flex:1;min-width:150px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px}
+  .step .n{font-size:12px;color:var(--muted);letter-spacing:.1em}
+  .step h4{font-size:16px;margin:6px 0 4px}
+  .step p{font-size:13.5px;color:var(--muted)}
+  .step.kill{border-color:rgba(248,81,73,.45)}
+  .step.win{border-color:rgba(63,185,80,.5)}
+
+  .btnrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;
+    border:1px solid var(--border);background:var(--surface);color:var(--ink);
+    font-size:15px;font-weight:600;text-decoration:none;transition:transform .12s ease,border-color .12s ease}
+  .btn:hover{transform:translateY(-1px);border-color:var(--accent)}
+  .btn.primary{background:linear-gradient(100deg,var(--accent),var(--violet));border-color:transparent;color:#0b0f17}
+
+  .note{margin-top:26px;padding:16px 20px;border-left:3px solid var(--amber);background:rgba(227,179,65,.08);border-radius:0 12px 12px 0;color:#e7d9b4;max-width:80ch;font-size:15.5px}
+  .note.green{border-color:var(--green);background:rgba(63,185,80,.08);color:#bfe9d4}
+  .note.accent{border-color:var(--accent);background:rgba(88,166,255,.08);color:#cfe2ff}
+
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:rgba(110,118,129,.18);padding:2px 7px;border-radius:6px;color:#bfe9d4}
+
+  /* Mermaid container */
+  .diagram{background:#0a0e14;border:1px solid var(--border);border-radius:16px;padding:18px;margin-top:10px;
+    display:flex;align-items:center;justify-content:center;min-height:34vh;max-height:60vh}
+  .diagram .mermaid{width:100%;text-align:center}
+  .diagram .mermaid svg{max-width:100%;max-height:54vh;height:auto}
+
+  /* chrome */
+  .bar{position:fixed;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.06)}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--violet));transition:width .45s ease}
+  .count{position:fixed;bottom:16px;right:22px;font-size:12.5px;color:var(--muted);letter-spacing:.08em}
+  .brand{position:fixed;bottom:14px;left:22px;font-size:12.5px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+  .hint{position:fixed;top:16px;right:22px;font-size:12px;color:var(--muted);opacity:.7}
+  kbd{border:1px solid var(--border);border-radius:5px;padding:1px 6px;font-size:11px;color:#cfd5e4}
+</style>
+<!-- Remove this script if the deck has no Mermaid diagrams. -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- ============================================================
+       SLIDE 1 - TITLE. Lead with the outcome in one line.
+       ============================================================ -->
+  <section class="slide active">
+    <div class="kicker">Project · Context · Recap</div>
+    <h1>The headline outcome,<br><span class="grad">stated in one line.</span></h1>
+    <p class="sub">A one-sentence subtitle that frames what this deck covers and why it matters.</p>
+    <div class="meta">
+      <span><b>Outcome</b> · what shipped</span>
+      <span><b>Verdict</b> · the one-word result</span>
+      <span><b>Date</b> · 2026-01-01</span>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SLIDE 2 - THE HEADLINE. Proof in cards. Recolor per meaning.
+       ============================================================ -->
+  <section class="slide">
+    <div class="kicker">The headline</div>
+    <h2>The single most important <span class="grad">result</span></h2>
+    <div class="grid">
+      <div class="card"><h3>Fact one</h3><p>Concrete proof: a PR number, a metric, what changed.</p></div>
+      <div class="card violet"><h3>Fact two</h3><p>A second supporting detail. Keep it to 1-2 sentences.</p></div>
+      <div class="card green"><h3>Win</h3><p>Tests green, build passing, shipped to main.</p></div>
+    </div>
+    <div class="note green">The one insight from this slide worth remembering.</div>
+  </section>
+
+  <!-- ============================================================
+       SLIDE 3 - SUBSTANCE. Styled bullets, one idea each.
+       ============================================================ -->
+  <section class="slide">
+    <div class="kicker">What changed</div>
+    <h2>The substance, <span class="grad">specifically</span></h2>
+    <ul>
+      <li><b>First concrete change</b> - with the detail that makes it real</li>
+      <li><b>Second change</b> - a number, a name, a file</li>
+      <li><b>Third change</b> <span class="muted">- secondary detail kept muted</span></li>
+    </ul>
+  </section>
+
+  <!-- ============================================================
+       SLIDE 4 - DIAGRAM. Delete if no diagram is needed.
+       Mermaid renders lazily when this slide is shown (see script).
+       ============================================================ -->
+  <section class="slide">
+    <div class="kicker">How it works</div>
+    <h2>One picture beats <span class="grad">three bullets</span></h2>
+    <div class="diagram"><div class="mermaid">
+flowchart LR
+  A[Record]:::n --> B[Transcribe]:::n --> C[AI process]:::n --> D[Store]:::win
+  classDef n fill:#161b22,stroke:#3a4658,color:#e6edf3
+  classDef win fill:#13241a,stroke:#3fb950,color:#d7f5dd,stroke-width:2px
+    </div></div>
+  </section>
+
+  <!-- ============================================================
+       SLIDE 5 - ARTIFACTS. Download buttons for files the run produced.
+       Delete if there is nothing to download. Links are relative to this
+       file; serve the folder on a port so downloads work (see SKILL.md).
+       ============================================================ -->
+  <section class="slide">
+    <div class="kicker">The artifacts</div>
+    <h2>Grab the <span class="grad">receipts</span></h2>
+    <p class="sub" style="margin-top:0">The best outputs from this run, one click away.</p>
+    <div class="btnrow">
+      <a class="btn primary" href="artifacts/best-result.json" download>↓ Best result</a>
+      <a class="btn" href="artifacts/full-log.txt" download>↓ Full log</a>
+      <a class="btn" href="https://example.com/dashboard" target="_blank" rel="noopener">Open dashboard ↗</a>
+    </div>
+    <div class="note accent">Served over http://localhost so the download buttons work in the browser.</div>
+  </section>
+
+  <!-- ============================================================
+       SLIDE 6 - TAKEAWAYS. 3-4 cards.
+       ============================================================ -->
+  <section class="slide">
+    <div class="kicker">Takeaways</div>
+    <h2>What this was <span class="grad">really about</span></h2>
+    <div class="grid">
+      <div class="card"><h3>Lesson one</h3><p>Short, quotable.</p></div>
+      <div class="card violet"><h3>Lesson two</h3><p>Short, quotable.</p></div>
+      <div class="card amber"><h3>The cost</h3><p>What it took, honestly.</p></div>
+      <div class="card green"><h3>The win</h3><p>What is true now.</p></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SLIDE 7 - CLOSING. Restate the outcome with receipts.
+       ============================================================ -->
+  <section class="slide">
+    <div class="kicker">Fin</div>
+    <h1>Result <span class="grad">restated</span>,<br>with receipts.</h1>
+    <p class="sub">The proof points in one line: PR on main, tests green, what is now possible.</p>
+    <div class="meta"><span><b>Project</b> · tagline</span><span class="muted">use ← → to revisit</span></div>
+  </section>
+
+</div>
+
+<div class="bar"><i id="bar"></i></div>
+<div class="brand">Project · Deck</div>
+<div class="count" id="count">01 / 07</div>
+<div class="hint"><kbd>←</kbd> <kbd>→</kbd> / click</div>
+
+<script>
+  // ---- Mermaid (remove this block + the <script> tag above if no diagrams) ----
+  const hasMermaid = typeof mermaid !== 'undefined';
+  if (hasMermaid) {
+    mermaid.initialize({
+      startOnLoad:false,            // decks MUST be false: hidden slides measure as zero-size
+      securityLevel:'loose',
+      theme:'base',
+      themeVariables:{
+        background:'#0a0e14', primaryColor:'#161b22', primaryBorderColor:'#3a4658',
+        primaryTextColor:'#e6edf3', lineColor:'#6b7b8c', secondaryColor:'#0f1d28',
+        tertiaryColor:'#11161d', fontSize:'17px',
+        fontFamily:"-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif"
+      },
+      flowchart:{ curve:'basis', padding:16, nodeSpacing:55, rankSpacing:60, useMaxWidth:true }
+    });
+  }
+  const rendered = new WeakSet();
+  async function renderActive(){
+    if (!hasMermaid) return;
+    const active = slides[i];
+    if (!active) return;
+    const nodes = [...active.querySelectorAll('.mermaid')].filter(n => !rendered.has(n));
+    if (!nodes.length) return;
+    nodes.forEach(n => rendered.add(n));
+    try { await mermaid.run({ nodes }); }
+    catch(e){ console.error('mermaid render failed', e); }
+  }
+
+  // ---- Navigation ----
+  const slides=[...document.querySelectorAll('.slide')];
+  let i=0;
+  function go(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+    document.getElementById('bar').style.width=((i+1)/slides.length*100)+'%';
+    document.getElementById('count').textContent=
+      String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+    requestAnimationFrame(renderActive);   // diagram is now visible -> measures correctly
+  }
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(i+1);}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(i-1);}
+    else if(e.key==='Home'){go(0);} else if(e.key==='End'){go(slides.length-1);}
+  });
+  document.getElementById('deck').addEventListener('click',e=>{
+    go(i + (e.clientX < innerWidth*0.32 ? -1 : 1));   // left third = back, else forward
+  });
+  let sx=null;
+  document.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+  document.addEventListener('touchend',e=>{if(sx==null)return;
+    const dx=e.changedTouches[0].clientX-sx;
+    if(Math.abs(dx)>50)go(i+(dx<0?1:-1));sx=null;});
+  go(0);
+</script>
+</body>
+</html>
