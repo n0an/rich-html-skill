@@ -2,7 +2,13 @@
   "name": "rich-html",
   "description": "Renders content as a polished, self-contained HTML deck or document with Mermaid diagrams, cards, tables, and download buttons instead of plain Markdown",
   "version": "1.0.0",
-  "author": "Anton Novoselov",
+  "author": {
+    "name": "Anton Novoselov",
+    "url": "https://github.com/n0an"
+  },
   "license": "MIT",
-  "repository": "https://github.com/n0an/rich-html-skill"
+  "repository": "https://github.com/n0an/rich-html-skill",
+  "skills": [
+    "./rich-html/"
+  ]
 }
