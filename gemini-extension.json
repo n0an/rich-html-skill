@@ -1,5 +1,5 @@
 {
   "name": "rich-html",
-  "version": "1.0.0",
-  "description": "Renders content as a polished, self-contained HTML deck or document with Mermaid diagrams, cards, tables, and download buttons instead of plain Markdown"
+  "version": "1.1.0",
+  "description": "Renders content as a polished, self-contained HTML deck, document, or interactive page - with diagrams, cards, tables, and copy-as-markdown export - instead of plain Markdown"
 }

@@ -1,6 +1,6 @@
 interface:
   display_name: "Rich HTML"
-  short_description: "Renders content as a polished HTML deck or document, not Markdown."
+  short_description: "Renders content as a polished HTML deck, document, or interactive page, not Markdown."
   brand_color: "#58a6ff"
   default_prompt: "Use $rich-html to turn this into a nice HTML deck."
 

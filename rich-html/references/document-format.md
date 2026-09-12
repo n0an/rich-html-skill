@@ -29,6 +29,53 @@ h2{font-size:1.4rem;margin:48px 0 16px;border-bottom:1px solid var(--border);pad
 .panel{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px;margin:16px 0}
 ```
 
+## Sticky table of contents
+
+The blog-post argument for HTML over Markdown is that a long document stays *navigable*. A 2,000-word page with no way to jump is a Markdown file with nicer fonts. Past roughly four sections, add a sticky sub-nav.
+
+```html
+<nav class="toc">
+  <a href="#risk">Risk map</a>
+  <a href="#files">Files</a>
+  <a href="#rollout">Rollout</a>
+</nav>
+...
+<h2 id="risk">Risk map</h2>
+```
+```css
+.toc{position:sticky;top:0;z-index:10;display:flex;gap:18px;flex-wrap:wrap;
+  margin:0 -32px 28px;padding:13px 32px;
+  background:rgba(13,17,23,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.toc a{color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:600}
+.toc a:hover,.toc a.here{color:var(--accent)}
+html{scroll-behavior:smooth}
+h2{scroll-margin-top:64px}      /* or the sticky bar covers the heading you jumped to */
+```
+
+`scroll-margin-top` on the headings is not optional - without it every jump lands with the title hidden behind the bar. Highlighting the current section needs ~8 lines of `IntersectionObserver`; add it only for a genuinely long page, and make sure the links work without it.
+
+## Progressive disclosure with `<details>`
+
+Density is the point, but not every reader needs every layer. `<details>` collapses the mechanical parts with no JS at all, and the content stays searchable and printable.
+
+```html
+<details class="disc" open>
+  <summary>src/sync/engine.ts <span class="file-delta">+128 −34</span></summary>
+  <div class="disc-body"> ... the diff, the tour, the detail ... </div>
+</details>
+```
+```css
+.disc{border:1px solid var(--border);border-radius:8px;margin:12px 0;background:var(--surface)}
+.disc>summary{cursor:pointer;padding:12px 16px;font-weight:600;font-size:.95rem;
+  list-style:none;display:flex;align-items:center;gap:10px}
+.disc>summary::-webkit-details-marker{display:none}
+.disc>summary::before{content:"▸";color:var(--muted);transition:transform .15s ease}
+.disc[open]>summary::before{transform:rotate(90deg)}
+.disc-body{padding:0 16px 16px;border-top:1px solid var(--border)}
+```
+
+Rules: put the summary line to work (file path *and* the diff stat, section name *and* its verdict) - a summary saying "Details" earns nothing. Open the sections that carry the argument, collapse boilerplate, renames, and generated files. Never hide something the reader must see to reach the right conclusion.
+
 ## Tables - the document's superpower
 
 Tables are the cleanest way to present a catalogue (modules, providers, options, "if you want X do Y"). Markdown tables are rigid; HTML tables let you embed `code`, colored `tag` pills, and multi-line cells.

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TITLE: replace with "<Project> · <Decision>" -->
+<title>Interactive Title</title>
+<style>
+  :root{
+    --bg:#0d1117; --surface:#161b22; --border:#30363d;
+    --ink:#e6edf3; --muted:#8b949e;
+    --accent:#58a6ff; --teal:#2dd4bf; --violet:#a371f7;
+    --green:#3fb950; --amber:#e3b341; --rose:#f85149;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--ink);
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+    padding:0 24px 120px;
+  }
+  .container{max-width:1000px;margin:0 auto}
+
+  /* ---- sticky header: summary + the export button, always reachable ---- */
+  header{
+    position:sticky;top:0;z-index:10;background:rgba(13,17,23,.92);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--border);
+    margin:0 -24px 28px;padding:18px 24px;
+  }
+  .head-top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.35rem;font-weight:700;letter-spacing:-.01em}
+  .kicker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);font-weight:700}
+  .head-bot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+  .summary{font-size:13.5px;color:var(--muted)}
+  .summary b{color:var(--ink)}
+  .summary .sep{margin:0 8px;opacity:.4}
+  .spacer{flex:1}
+
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;
+    border:1px solid var(--border);background:var(--surface);color:var(--ink);
+    font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;
+    transition:transform .12s ease,border-color .12s ease}
+  .btn:hover{transform:translateY(-1px);border-color:var(--accent)}
+  .btn.primary{background:linear-gradient(100deg,var(--accent),var(--violet));border-color:transparent;color:#0b0f17}
+  .btn.copied{background:var(--green);border-color:transparent;color:#06210f}
+
+  .badge{display:none;font-size:12px;padding:5px 11px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--accent);background:rgba(88,166,255,.12);color:#cfe2ff}
+  .badge.on{display:inline-block}
+
+  h2{font-size:1.05rem;font-weight:700;margin:38px 0 6px}
+  .lede{color:var(--muted);font-size:14px;margin-bottom:16px;max-width:74ch}
+
+  /* ---- decision cards: tri-state, click to cycle ---- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+  .item{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--border);
+    border-radius:12px;padding:15px 17px;cursor:pointer;transition:border-color .12s ease,opacity .12s ease}
+  .item:hover{border-color:var(--accent)}
+  .item.yes{border-left-color:var(--green)}
+  .item.no{border-left-color:var(--rose);opacity:.45}
+  .item.dim{opacity:.25}
+  .item-top{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+  .iid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--muted)}
+  .tag{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;
+    padding:3px 8px;border-radius:999px;border:0;cursor:pointer;font-family:inherit}
+  .tag-bug{background:rgba(248,81,73,.18);color:#ff9c96}
+  .tag-feat{background:rgba(63,185,80,.18);color:#7ee787}
+  .tag-debt{background:rgba(227,179,65,.18);color:#e9ce7a}
+  .state{margin-left:auto;font-size:11px;color:var(--muted);letter-spacing:.05em}
+  .item.yes .state{color:var(--green)} .item.no .state{color:var(--rose)}
+  .item h3{font-size:14.5px;font-weight:600;line-height:1.4;margin-bottom:5px}
+  .item p{font-size:13px;color:var(--muted)}
+
+  /* ---- parameter sliders bound to live values ---- */
+  .params{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px 18px}
+  .prow{display:flex;align-items:center;gap:16px;padding:13px 0;border-bottom:1px solid var(--border)}
+  .prow:last-child{border-bottom:none}
+  .plabel{width:150px;flex-shrink:0;font-size:13.5px;font-weight:600}
+  .prow input[type=range]{flex:1;accent-color:var(--accent);min-width:120px}
+  .pout{width:80px;text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:13px;color:var(--accent)}
+  .phint{font-size:12px;color:var(--muted);margin-top:2px;font-weight:400}
+
+  pre.snippet{background:#0a0e14;border:1px solid var(--border);border-radius:10px;padding:14px 16px;
+    margin-top:14px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:12.5px;line-height:1.6;color:#bfe9d4;white-space:pre}
+
+  .note{padding:13px 17px;border-left:3px solid var(--accent);background:rgba(88,166,255,.08);
+    border-radius:0 10px 10px 0;margin-top:22px;font-size:13.5px;color:#cfe2ff;max-width:80ch}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="head-top">
+      <span class="kicker">Project · Decide</span>
+      <h1>The question the reader is here to answer</h1>
+    </div>
+    <div class="head-bot">
+      <div class="summary" id="summary"></div>
+      <span class="badge" id="filterBadge"></span>
+      <span class="spacer"></span>
+      <button class="btn" id="resetBtn" type="button">Reset</button>
+      <button class="btn primary" id="copyBtn" type="button">Copy as markdown</button>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       SECTION 1 - THE CHOICES. Click a card to cycle
+       undecided -> keep -> cut. Click a tag to filter.
+       Fill ITEMS in the script; do not hand-write cards here.
+       ============================================================ -->
+  <h2>What should we do?</h2>
+  <p class="lede">One line telling the reader what a click means and what happens when they are
+     done. Then: pick what you want, hit <b>Copy as markdown</b>, paste it back.</p>
+  <div class="grid" id="grid"></div>
+
+  <!-- ============================================================
+       SECTION 2 - THE KNOBS. Delete this whole section if the page
+       is only a decision sheet.
+       ============================================================ -->
+  <h2>Tune the parameters</h2>
+  <p class="lede">Drag until it feels right. The snippet below stays in sync and travels with the
+     copied markdown.</p>
+  <div class="params" id="params"></div>
+  <pre class="snippet" id="snippet"></pre>
+
+  <div class="note">Served from a local port, the copy button is guaranteed to work
+    (see SKILL.md Output). Opened straight from disk it usually works and silently falls back if not.</div>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // =========================================================================
+  // 1. STATE - the only place content lives. Fill these two literals.
+  // =========================================================================
+
+  var ITEMS = [
+    { id: 'F-01', tag: 'bug',  title: 'The first finding, stated as the action to take',
+      detail: 'One or two sentences of why it matters and what it costs.' },
+    { id: 'F-02', tag: 'feat', title: 'The second option on the table',
+      detail: 'Concrete detail: the file, the metric, the blast radius.' },
+    { id: 'F-03', tag: 'debt', title: 'The third, with an honest downside',
+      detail: 'Say the tradeoff out loud. Undecided is a real answer here.' },
+    { id: 'F-04', tag: 'feat', title: 'The fourth',
+      detail: 'Keep every card to one idea so the decision is clean.' }
+  ];
+
+  var PARAMS = [
+    { key: 'duration', label: 'Duration',  min: 80, max: 800, step: 10, value: 240, unit: 'ms',
+      hint: 'How long the transition runs' },
+    { key: 'batch',    label: 'Batch size', min: 1,  max: 64,  step: 1,  value: 16,  unit: '',
+      hint: 'Items per request' }
+  ];
+
+  var TITLE = 'Project · Decision sheet';   // heads the copied markdown
+
+  // =========================================================================
+  // 2. DERIVED STATE
+  // =========================================================================
+
+  var state = ITEMS.map(function (x) { return Object.assign({ pick: null }, x); });
+  var params = PARAMS.map(function (p) { return Object.assign({}, p); });
+  var activeFilter = null;
+
+  var grid       = document.getElementById('grid');
+  var paramsEl   = document.getElementById('params');
+  var snippetEl  = document.getElementById('snippet');
+  var summaryEl  = document.getElementById('summary');
+  var badgeEl    = document.getElementById('filterBadge');
+  var copyBtn    = document.getElementById('copyBtn');
+  var resetBtn   = document.getElementById('resetBtn');
+
+  var STATE_LABEL = { yes: 'KEEP', no: 'CUT' };
+
+  // =========================================================================
+  // 3. RENDER - rebuild the DOM from state. Never edit the DOM elsewhere.
+  // =========================================================================
+
+  function makeCard(x) {
+    var card = document.createElement('article');
+    card.className = 'item' + (x.pick ? ' ' + x.pick : '');
+    if (activeFilter && x.tag !== activeFilter) card.className += ' dim';
+
+    var top = document.createElement('div');
+    top.className = 'item-top';
+
+    var id = document.createElement('span');
+    id.className = 'iid';
+    id.textContent = x.id;
+
+    var tag = document.createElement('button');
+    tag.type = 'button';
+    tag.className = 'tag tag-' + x.tag;
+    tag.textContent = x.tag;
+    tag.addEventListener('click', function (e) {
+      e.stopPropagation();                       // filter, do not also toggle the card
+      activeFilter = (activeFilter === x.tag) ? null : x.tag;
+      render();
+    });
+
+    var st = document.createElement('span');
+    st.className = 'state';
+    st.textContent = STATE_LABEL[x.pick] || 'undecided';
+
+    top.appendChild(id); top.appendChild(tag); top.appendChild(st);
+
+    var h3 = document.createElement('h3');
+    h3.textContent = x.title;
+    var p = document.createElement('p');
+    p.textContent = x.detail;
+
+    card.appendChild(top); card.appendChild(h3); card.appendChild(p);
+
+    card.addEventListener('click', function () {
+      var cycle = [null, 'yes', 'no'];
+      x.pick = cycle[(cycle.indexOf(x.pick) + 1) % 3];
+      render();
+    });
+
+    return card;
+  }
+
+  function render() {
+    grid.innerHTML = '';
+    state.forEach(function (x) { grid.appendChild(makeCard(x)); });
+
+    var yes = state.filter(function (x) { return x.pick === 'yes'; }).length;
+    var no  = state.filter(function (x) { return x.pick === 'no'; }).length;
+    summaryEl.innerHTML =
+      '<b>' + yes + '</b> keep<span class="sep">·</span>' +
+      '<b>' + no + '</b> cut<span class="sep">·</span>' +
+      '<b>' + (state.length - yes - no) + '</b> undecided';
+
+    if (activeFilter) {
+      badgeEl.textContent = 'filter: ' + activeFilter + ' ×';
+      badgeEl.classList.add('on');
+    } else {
+      badgeEl.classList.remove('on');
+    }
+  }
+
+  function renderParams() {
+    paramsEl.innerHTML = '';
+    params.forEach(function (p) {
+      var row = document.createElement('div');
+      row.className = 'prow';
+
+      var label = document.createElement('div');
+      label.className = 'plabel';
+      label.innerHTML = p.label + (p.hint ? '<div class="phint">' + p.hint + '</div>' : '');
+
+      var input = document.createElement('input');
+      input.type = 'range';
+      input.min = p.min; input.max = p.max; input.step = p.step; input.value = p.value;
+
+      var out = document.createElement('output');
+      out.className = 'pout';
+      out.textContent = p.value + p.unit;
+
+      input.addEventListener('input', function () {
+        p.value = Number(input.value);
+        out.textContent = p.value + p.unit;
+        // Expose every knob as a CSS variable so styles can react live.
+        document.documentElement.style.setProperty('--' + p.key, p.value + (p.unit || ''));
+        syncSnippet();
+      });
+
+      row.appendChild(label); row.appendChild(input); row.appendChild(out);
+      paramsEl.appendChild(row);
+    });
+    syncSnippet();
+  }
+
+  function syncSnippet() {
+    snippetEl.textContent = params.map(function (p) {
+      return p.key + ': ' + p.value + (p.unit ? ' // ' + p.unit : '');
+    }).join('\n');
+  }
+
+  // =========================================================================
+  // 4. EXPORT - serialize state (not the DOM) for pasting back to the agent.
+  // =========================================================================
+
+  function buildMarkdown() {
+    var yes = state.filter(function (x) { return x.pick === 'yes'; });
+    var no  = state.filter(function (x) { return x.pick === 'no'; });
+    var und = state.filter(function (x) { return !x.pick; });
+    var out = ['## ' + TITLE, ''];
+
+    if (yes.length) {
+      out.push('### Do these', '');
+      yes.forEach(function (x) { out.push('- **DO** ' + x.id + ' - ' + x.title); });
+      out.push('');
+    }
+    if (no.length) {
+      out.push('### Skip these', '');
+      no.forEach(function (x) { out.push('- ~~' + x.id + '~~ ' + x.title); });
+      out.push('');
+    }
+    if (und.length) {
+      out.push('### Still undecided', '');
+      und.forEach(function (x) { out.push('- ? ' + x.id + ' - ' + x.title); });
+      out.push('');
+    }
+    if (params.length) {
+      out.push('### Parameters', '');
+      params.forEach(function (p) { out.push('- `' + p.key + '` = ' + p.value + (p.unit || '')); });
+      out.push('');
+    }
+    return out.join('\n').trim();
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+    document.body.removeChild(ta);
+  }
+
+  var copyTimer = null;
+  copyBtn.addEventListener('click', function () {
+    var text = buildMarkdown();
+    function flash() {
+      copyBtn.textContent = 'Copied ✓';
+      copyBtn.classList.add('copied');
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () {
+        copyBtn.textContent = 'Copy as markdown';
+        copyBtn.classList.remove('copied');
+      }, 1200);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(flash, function () { fallbackCopy(text); flash(); });
+    } else {
+      fallbackCopy(text); flash();
+    }
+  });
+
+  badgeEl.addEventListener('click', function () { activeFilter = null; render(); });
+
+  resetBtn.addEventListener('click', function () {
+    state = ITEMS.map(function (x) { return Object.assign({ pick: null }, x); });
+    params = PARAMS.map(function (p) { return Object.assign({}, p); });
+    activeFilter = null;
+    render();
+    renderParams();
+  });
+
+  // =========================================================================
+  // 5. BOOT
+  // =========================================================================
+
+  render();
+  renderParams();
+})();
+</script>
+</body>
+</html>

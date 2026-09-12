@@ -1,6 +1,12 @@
 # Mermaid diagrams
 
-Mermaid is the main reason to reach for HTML over Markdown: real flowcharts, sequence diagrams, dependency graphs, and state charts, themed to match the deck.
+Real flowcharts, sequence diagrams, dependency graphs, and state charts, laid out for you and themed to match the page.
+
+## Mermaid or inline SVG?
+
+**Mermaid for structure, SVG for annotation.** Mermaid's value is auto-layout: hand it a graph and it places the nodes. Its cost is a CDN dependency, the deck render gotcha below, and a hard ceiling on how much you can say *inside* the picture.
+
+Reach for Mermaid when the diagram is a graph you would rather not lay out by hand - a dependency tree, a sequence across components, a state machine, anything past about ten nodes. Reach for inline SVG (`references/svg-diagrams.md`) when you want labeled edges, a second line inside a node, a highlighted hot path, an illustration with no graph structure, or a file with zero network dependencies. If you find yourself fighting Mermaid's syntax to add a word to the picture, stop and draw it.
 
 ## Loading
 

@@ -2,33 +2,37 @@
 
 <p align="center">
     <img src="https://img.shields.io/badge/output-HTML-58a6ff.svg" alt="HTML output" />
-    <img src="https://img.shields.io/badge/diagrams-Mermaid-a371f7.svg" alt="Mermaid" />
+    <img src="https://img.shields.io/badge/diagrams-Mermaid%20%2B%20SVG-a371f7.svg" alt="Mermaid and inline SVG" />
     <img src="https://img.shields.io/badge/license-MIT-lightgrey.svg" alt="MIT License" />
     <a href="https://agentskills.io/home">
         <img src="https://img.shields.io/badge/Agent%20Skills-Compatible-purple.svg" alt="Agent Skills Compatible" />
     </a>
 </p>
 
-An agent skill that makes AI coding agents like Claude Code, Codex, Cursor, and Gemini present their work as a polished, self-contained **HTML deck or document** instead of plain Markdown - with Mermaid diagrams, styled cards, tables, callouts, a cohesive dark theme, and download buttons for the files a run produced.
+An agent skill that makes AI coding agents like Claude Code, Codex, Cursor, and Gemini present their work as a polished, self-contained **HTML deck, document, or interactive page** instead of plain Markdown - with diagrams, styled cards, tables, callouts, annotated diffs, a cohesive dark theme, download buttons for the files a run produced, and copy-as-markdown export that hands your decisions straight back to the agent.
 
 It uses the [Agent Skills](https://agentskills.io/home) format, so it works smoothly with Claude Code, Codex, Gemini, Cursor, and more.
 
 ## Why HTML over Markdown
 
-Markdown is clean, but flat. It cannot draw a diagram, lay out a card grid, color-code a callout, run as a navigable slide deck, or hand you a download button for a result file. After a long, intensive run - a research loop that tried 200 ideas, a multi-hour build, a deep refactor - the most useful thing an agent can hand back is an HTML deck: clear slides, honest reflection on what worked and what did not, and buttons to grab the best artifacts. Page through it with a coffee.
+Markdown is clean, but flat. It cannot draw a diagram, lay out a card grid, annotate a diff in the margin, color-code a callout, run as a navigable slide deck, hand you a download button for a result file, or let you tick four boxes and send the answer back. After a long, intensive run - a research loop that tried 200 ideas, a multi-hour build, a deep refactor - the most useful thing an agent can hand back is an HTML deck: clear slides, honest reflection on what worked and what did not, and buttons to grab the best artifacts. Page through it with a coffee.
+
+And when the next step is *your* call rather than your understanding, the agent can hand back a page you use instead of read: pick the findings worth acting on, drag the tickets into columns, tune the parameters, then hit **Copy as markdown** and paste the result back. The block you paste is a better prompt than the one you would have typed.
 
 ## What It Produces
 
-Two self-contained output profiles, each a single `.html` file that opens in any browser:
+Three self-contained output profiles, each a single `.html` file that opens in any browser:
 
 - **Deck** - fullscreen slides with keyboard / click / swipe navigation, a progress bar, and a counter. For recaps, showcases, pitches, and research-loop reviews.
-- **Document** - one long scrolling page with sections, tables, legends, and inline diagrams. For architecture write-ups, reports, specs, and references.
+- **Document** - one long scrolling page with a sticky table of contents, sections, tables, legends, and inline diagrams. For architecture write-ups, reports, specs, annotated code reviews, and explainers.
+- **Interactive** - a decision sheet you manipulate and hand back: tri-state option cards, tag filtering, parameter sliders, and clipboard export. For triage, prioritization, and "which of these do you want?"
 
-Both share a GitHub-dark design system and support:
+All three share a GitHub-dark design system and support:
 
-- **Mermaid diagrams** - flowcharts, sequence diagrams, dependency graphs, themed to match the page (with the slide-visibility render gotcha already solved).
-- **Cards, big-stat numbers, callout notes, pills, flow steps, tables** - expressive layout out of the box.
+- **Diagrams both ways** - Mermaid for graph structure you would rather not lay out by hand (with the slide-visibility render gotcha already solved), hand-drawn inline SVG when you want labeled edges, sub-labels, a highlighted hot path, or a file with zero network dependencies.
+- **Cards, big-stat numbers, callout notes, pills, flow steps, tables, annotated diffs, contact sheets** - expressive layout out of the box.
 - **Download buttons** - link the best experiment, result JSON, or full log straight from the page; serve it on a local port and the buttons just work.
+- **Copy-as-markdown export** - clipboard with a `<textarea>` fallback, so the loop closes even from `file://`.
 
 ## Installing
 
@@ -80,11 +84,15 @@ You can also trigger the skill using natural language:
 
 > Create an HTML deck of the work we just did, with download buttons for the results.
 
+Or, for the interactive profile:
+
+> Put the twelve findings in an HTML page where I can pick the ones worth doing and copy the result back to you.
+
 ## What's Inside
 
 - `rich-html/SKILL.md` - the entry point: workflow, core instructions, and where to save output.
-- `rich-html/references/` - the design system, deck and document anatomy, Mermaid guidance, and a content guide for structuring showcases and research-loop recaps.
-- `rich-html/assets/` - ready-to-fill `deck-template.html` and `document-template.html`. Copy one and replace the placeholders.
+- `rich-html/references/` - the design system; deck, document, and interaction anatomy; Mermaid and inline-SVG guidance; and a content guide for structuring showcases, research-loop recaps, annotated reviews, and decision sheets.
+- `rich-html/assets/` - ready-to-fill `deck-template.html`, `document-template.html`, and `interactive-template.html`. Copy one and replace the placeholders.
 
 ## Contributing
 

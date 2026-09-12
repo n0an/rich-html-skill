@@ -147,6 +147,12 @@ The interactive payoff: let the reader grab the best result, the generated file,
 .btn.primary{background:linear-gradient(100deg,var(--accent),var(--violet));border-color:transparent;color:#0b0f17}
 ```
 
+The same class carries the export buttons on an interactive page. On a `<button>` element add `font:inherit;cursor:pointer` (a bare `<button>` inherits neither), and add the confirmation state so a click visibly lands:
+
+```css
+.btn.copied{background:var(--green);border-color:transparent;color:#06210f}
+```
+
 ### Tags - inline pills for table cells (documents)
 
 ```css
@@ -160,6 +166,61 @@ The interactive payoff: let the reader grab the best result, the generated file,
 code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;
   background:rgba(110,118,129,.18);padding:2px 7px;border-radius:6px}
 ```
+
+### Annotated diff - code with margin notes
+
+The component that makes a code review worth rendering: the diff and the commentary side by side, colored by severity. Wrap each file in a `<details>` (`references/document-format.md`) and lead the page with a risk map.
+
+```html
+<div class="diff">
+  <div class="diff-row hunk"><span class="ln"></span><span class="code">@@ -84,6 +84,12 @@</span></div>
+  <div class="diff-row ctx"><span class="ln">84</span><span class="code">  await queue.drain()</span></div>
+  <div class="diff-row add"><span class="ln">85</span><span class="code">+ if (!socket.writable) return</span></div>
+  <div class="diff-row del"><span class="ln">86</span><span class="code">- retry(fn, 3)</span></div>
+</div>
+<div class="comments">
+  <div class="bubble blocking"><b>Blocking</b> Early return skips the flush - backlog grows unbounded.</div>
+  <div class="bubble nit"><b>Nit</b> Name the magic 3.</div>
+</div>
+```
+```css
+.diff{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.65;
+  border:1px solid var(--border);border-radius:8px;overflow-x:auto;background:#0a0e14}
+.diff-row{display:flex;gap:12px;padding:0 12px;white-space:pre}
+.diff-row .ln{width:34px;flex-shrink:0;text-align:right;color:var(--muted);opacity:.6;user-select:none}
+.diff-row.add{background:rgba(63,185,80,.10)}   .diff-row.add .code{color:#9ae6a8}
+.diff-row.del{background:rgba(248,81,73,.10)}   .diff-row.del .code{color:#ffa39c}
+.diff-row.hunk{background:rgba(88,166,255,.08);color:var(--accent)}
+.bubble{border-left:3px solid var(--border);background:var(--surface);border-radius:0 8px 8px 0;
+  padding:10px 14px;margin:8px 0;font-size:13.5px}
+.bubble b{display:inline-block;margin-right:7px;text-transform:uppercase;font-size:10.5px;letter-spacing:.07em}
+.bubble.blocking{border-left-color:var(--rose)} .bubble.blocking b{color:var(--rose)}
+.bubble.nit{border-left-color:var(--amber)}     .bubble.nit b{color:var(--amber)}
+.bubble.praise{border-left-color:var(--green)}  .bubble.praise b{color:var(--green)}
+```
+
+Severity is the whole value - three levels, used honestly. A review where everything is blocking is a review nobody reads.
+
+### Contact sheet - every variant on one page
+
+For design systems and component reviews: one cell per variant, labeled, on a neutral ground. The same shape works for color swatches (`--swatch` block) and for spacing tokens (a bar per step).
+
+```html
+<div class="sheet">
+  <div class="cell"><div class="cell-demo"> ... the thing ... </div><div class="cell-label">primary · md</div></div>
+  <div class="cell"><div class="cell-demo"> ... </div><div class="cell-label">primary · md · disabled</div></div>
+</div>
+```
+```css
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1px;
+  background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.cell{background:var(--bg);padding:22px 16px 12px;display:flex;flex-direction:column;
+  align-items:center;gap:14px;min-height:120px;justify-content:space-between}
+.cell-demo{flex:1;display:flex;align-items:center}
+.cell-label{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--muted)}
+```
+
+The 1px grid gap over a border-colored background gives hairline dividers without per-cell borders. Label every cell with the exact token or prop string - the label is what gets copied into the next prompt.
 
 ## Recoloring rule
 

@@ -2,21 +2,28 @@
 
 How to decide what to build and how to write it. The look is handled by the design system; this file is about substance.
 
-## Deck or document?
+## Which profile?
 
-Pick the profile from what the user wants to *do* with the output.
+Pick from what the user wants to *do* with the output.
 
 | Signal | Profile |
 |---|---|
 | "deck", "slides", "presentation", "present", "walk through" | Deck |
 | "recap", "showcase", "highlights", "what we shipped", "summary of the work" | Deck |
 | "pitch", "overview for stakeholders", "show off" | Deck |
+| Linear story, one idea per beat, meant to be paged through | Deck |
 | "doc", "document", "report", "reference", "spec", "guide" | Document |
 | "architecture", "how it works", "deep dive with tables" | Document |
+| "review this PR", "explain this module", "postmortem" | Document |
 | Long, dense, meant to be scanned and searched | Document |
-| Linear story, one idea per beat, meant to be paged through | Deck |
+| "pick", "choose", "which of these", "prioritize", "triage" | Interactive |
+| "tune", "tweak", "try different values", "play with it" | Interactive |
+| You were about to ask the user a multi-part question in prose | Interactive |
+| The output's job is to come back to you as a decision | Interactive |
 
-When in doubt: if it would be *presented*, build a deck; if it would be *read*, build a document. Ask once only if it is genuinely 50/50.
+When in doubt: if it would be *presented*, build a deck; if it would be *read*, build a document; if it would be *used and handed back*, build an interactive page. Ask once only if it is genuinely 50/50.
+
+The interactive profile is the easiest to miss. Any time the honest next message is "here are six options, which do you want?", the page is the better answer - the reader clicks instead of writing, and what they paste back is unambiguous.
 
 ## Structuring a "completed work" showcase (the most common deck)
 
@@ -49,6 +56,32 @@ A strong arc:
 6. **Proposals** - concrete next moves: reformulate validation, change the search, freeze a baseline, stop.
 
 Tone: a sharp colleague reporting back, not a hype reel. The value is candor plus clickable receipts. When the deck links to artifacts, serve it on a local port so the buttons work in the browser (see SKILL.md Output).
+
+## Structuring an interactive page (the decision sheet)
+
+The reader arrives to decide something. Everything on the page serves the moment they click **Copy as markdown**.
+
+1. **The question, in the header.** One line: what they are deciding and what happens after. Not a summary of your work.
+2. **The options, one card each.** Identity (`F-03`, `BIR-241`), a tag, the action stated as a verb, and one or two sentences of cost or consequence. Enough to decide, no more - a card they have to read twice is two cards.
+3. **The knobs** (optional) - parameters worth arguing about, as sliders with a live snippet.
+4. **The export**, pinned in a sticky header with a running count of what is picked.
+
+Write the cards so the *title alone* is a decision: "Split the retry loop out of `SyncEngine`" beats "Retry handling". Order them by consequence, not by discovery order. Include the ones you expect to be rejected - a sheet where everything is obviously yes teaches the reader nothing and gets rubber-stamped.
+
+Offer a real third state. "Undecided" is information: it tells you where to go look next. A page that forces yes/no on something the reader cannot judge yet produces a confident wrong answer.
+
+Aim for 4-12 options. More than that and it is a document with a summary table.
+
+## Structuring an annotated review (the most common document)
+
+Diffs and call graphs are spatial; Markdown flattens them. When the subject is code, the document's job is to put the annotation *next to* the thing.
+
+- **Annotated diff** - the change rendered line by line with margin notes color-coded by severity (blocking / nit / praise), a risk map up top, and each file collapsed behind `<details>` so the reader opens what they care about.
+- **Module map** - boxes and arrows in inline SVG with the hot path highlighted, entry points listed beside it, and a click on a node revealing its detail panel.
+- **PR writeup** - the author's side: motivation, before/after, a file-by-file tour explaining the *why*, and an explicit "where to focus the review".
+- **Explainer** - the concept, a diagram, three or four annotated snippets, and a "gotchas" section. Write it to be understood in one reading.
+
+Lead with orientation - risk map, legend, or overview diagram - before any detail. Collapse the mechanical parts (generated files, renames, boilerplate) and leave the consequential parts open.
 
 ## Structuring a document (architecture / report)
 
