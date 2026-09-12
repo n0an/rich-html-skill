@@ -91,6 +91,15 @@ In a deck, wrap it for sizing:
 .diagram .mermaid svg{max-width:100%;max-height:56vh;height:auto}
 ```
 
+## Two gotchas that break rendering in the browser (verified against mermaid 11.16)
+
+Both of these render fine in headless/CLI renderers but fail in a real browser, so test in the browser, not just a renderer.
+
+- **Never write a raw `<br/>` inside a `.mermaid` div - escape it as `&lt;br/&gt;`.** The source sits inside HTML, so the browser's HTML parser runs *first* and turns `<br/>` into a real `<br>` element. Mermaid then reads the div's `textContent`, where that element contributes an empty string - so `connection<br/>and` arrives as `connectionand` (words mashed, no line break). Writing `&lt;br/&gt;` makes `textContent` a literal `<br/>` string, which Mermaid renders as a line break (needs `securityLevel:'loose'`). This only bites when the diagram is embedded in HTML - a standalone `.mmd` file is fine with raw `<br/>`.
+- **No `;` in label/message text - it is a statement terminator.** `A->>B: commit; store` parses as the message `commit` followed by a bogus statement `store`, producing `Parse error ... got 'NEWLINE'`. Use a comma or "and". (Older Mermaid tolerated this; 11.16 does not - a diagram that rendered a year ago can break on a CDN version bump.)
+
+Inline SVG has neither problem, which is one more reason to reach for it when a diagram needs multi-line labels (`references/svg-diagrams.md`).
+
 ## Which diagram type
 
 - **`flowchart` / `graph`** - dependency graphs, decision flows, before/after architecture. Most common.
@@ -98,4 +107,4 @@ In a deck, wrap it for sizing:
 - **`stateDiagram-v2`** - lifecycles and state machines.
 - **`gantt` / `timeline`** - schedules and roadmaps.
 
-Keep node labels short. Use `<br/>` for a second line. If a diagram has more than ~12 nodes, it is probably two diagrams.
+Keep node labels short. For a second line use `&lt;br/&gt;` (escaped - see the gotcha above), not a raw `<br/>`. If a diagram has more than ~12 nodes, it is probably two diagrams.
